@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Maven: empaquetar (pruebas y JAR)",
+      "type": "shell",
+      "command": "./mvnw clean package",
+      "windows": { "command": ".\\mvnw.cmd clean package" },
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Maven: ejecutar juego",
+      "type": "shell",
+      "command": "./mvnw compile exec:java",
+      "windows": { "command": ".\\mvnw.cmd compile exec:java" }
+    }
+  ]
+}

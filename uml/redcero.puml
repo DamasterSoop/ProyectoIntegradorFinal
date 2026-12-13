@@ -1,0 +1,218 @@
+@startuml redcero
+!pragma layout smetana
+title Atmósfera Crítica: Red Cero
+skinparam classAttributeIconSize 0
+hide empty members
+
+package interfaz {
+  class Ventana
+  abstract class Pantalla {
+    #paintComponent(g)
+    +alMostrar()
+    #{abstract} dibujar(g)
+  }
+  class PantallaMenu
+  class PanelJuego {
+    +iniciar()
+    +detener()
+  }
+  class PantallaTablero
+  class PantallaFin
+  class DibujoMundo
+  class DibujoTarea
+  class DibujoBarra
+}
+
+package hilos {
+  class Partida {
+    +iniciar()
+    +detener()
+  }
+  class HiloJuego {
+    +run()
+  }
+  class HiloEventos {
+    +run()
+  }
+}
+
+package logica {
+  class LogicaJuego {
+    +actualizar(segundos) <<synchronized>>
+    +presionar(codigo) <<synchronized>>
+    +generarEnemigo() <<synchronized>>
+    +generarObjeto() <<synchronized>>
+  }
+  class ControlTeclado {
+    +horizontal() : int
+    +vertical() : int
+  }
+  class GestorEnemigos {
+    +generar(mapa, azar, bombera)
+    +perseguir(bombera, segundos) : boolean
+  }
+  class GestorObjetos {
+    +generar(mapa, azar)
+    +recoger(caja) : List
+  }
+  class GestorTareas {
+    +abrir(caja, azar) : boolean
+    +recogerResultado() : Resultado
+  }
+  class EstadoJuego {
+    -puntos : int
+    -vidas : int
+    +sumarPuntos(cantidad) <<synchronized>>
+    +quitarVida() <<synchronized>>
+    +estaTerminado() <<synchronized>>
+  }
+  enum Suceso {
+    GOLPE
+    OBJETO
+    TAREA
+    GAME_OVER
+  }
+}
+
+package puntajes {
+  class TableroPuntajes {
+    +leer() <<synchronized>>
+    +registrar(nombre, puntos) <<synchronized>>
+  }
+  class Puntaje <<record>>
+  class PuntajesException
+}
+
+package audio {
+  class Sonidos {
+    +reproducir(suceso) <<synchronized>>
+    +iniciarMusica() <<synchronized>>
+    +detenerMusica() <<synchronized>>
+  }
+}
+
+package personajes {
+  abstract class Entidad {
+    #x : double
+    #y : double
+    +caja() : Rectangle
+  }
+  class Bombera {
+    +mover(dx, dy, segundos, mapa)
+  }
+  class Enemigo {
+    +perseguir(objetivo, segundos)
+  }
+}
+
+package edificio {
+  class Mapa {
+    +simboloEn(columna, fila) : char
+    +chocaConSolido(caja) : boolean
+    +buscar(simbolo) : List
+    +celdaLibre(azar) : Point
+  }
+}
+
+package objetos {
+  class Recolectable <<record>>
+  enum TipoObjeto {
+    EXTINTOR
+    TANQUE
+    CABLE
+  }
+}
+
+package tareas {
+  class Estacion {
+    +crearTarea(azar) : Tarea
+  }
+  abstract class Tarea {
+    +actualizar(segundos)
+    +teclaPresionada(codigo)
+    #{abstract} procesarTecla(codigo)
+  }
+  class TareaCables
+  class TareaFuego
+  class TareaFuga
+}
+
+package sprites {
+  class Sprite {
+    +{static} crear(renglones) : BufferedImage
+  }
+  class SpritesPersonajes
+  class SpritesEscenario
+  class SpritesObjetos
+}
+
+class Main
+class JPanel
+class JFrame
+class Exception
+class Gson
+interface Runnable
+
+Main ..> Ventana
+JFrame <|-- Ventana
+JPanel <|-- Pantalla
+Pantalla <|-- PantallaMenu
+Pantalla <|-- PanelJuego
+Pantalla <|-- PantallaTablero
+Pantalla <|-- PantallaFin
+Ventana *-- PantallaMenu
+Ventana *-- PanelJuego
+Ventana *-- PantallaTablero
+Ventana *-- PantallaFin
+Ventana *-- Sonidos
+Ventana ..> TableroPuntajes
+PantallaTablero --> TableroPuntajes
+PantallaFin --> TableroPuntajes
+PanelJuego --> LogicaJuego
+PanelJuego --> Partida
+PanelJuego ..> DibujoMundo
+PanelJuego ..> DibujoTarea
+PanelJuego ..> DibujoBarra
+DibujoMundo ..> SpritesPersonajes
+DibujoMundo ..> SpritesEscenario
+DibujoMundo ..> SpritesObjetos
+PantallaMenu ..> SpritesPersonajes
+PantallaMenu ..> SpritesEscenario
+SpritesPersonajes ..> Sprite
+SpritesEscenario ..> Sprite
+SpritesObjetos ..> Sprite
+
+Partida *-- HiloJuego
+Partida *-- HiloEventos
+Runnable <|.. HiloJuego
+Runnable <|.. HiloEventos
+HiloJuego --> LogicaJuego
+HiloEventos --> LogicaJuego
+
+LogicaJuego *-- ControlTeclado
+LogicaJuego *-- GestorEnemigos
+LogicaJuego *-- GestorObjetos
+LogicaJuego *-- GestorTareas
+LogicaJuego *-- EstadoJuego
+LogicaJuego *-- Mapa
+LogicaJuego *-- Bombera
+LogicaJuego ..> Suceso : avisa
+Sonidos ..> Suceso
+GestorEnemigos *-- "0..4" Enemigo
+GestorObjetos *-- "0..5" Recolectable
+GestorTareas *-- "6" Estacion
+GestorTareas --> "0..1" Tarea
+Recolectable --> TipoObjeto
+
+Entidad <|-- Bombera
+Entidad <|-- Enemigo
+Tarea <|-- TareaCables
+Tarea <|-- TareaFuego
+Tarea <|-- TareaFuga
+Estacion ..> Tarea : crea
+
+Exception <|-- PuntajesException
+TableroPuntajes ..> Puntaje
+TableroPuntajes ..> PuntajesException
+TableroPuntajes ..> Gson
+@enduml
